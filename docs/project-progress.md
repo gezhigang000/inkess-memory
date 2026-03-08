@@ -26,11 +26,11 @@
 - `docs/visual-prototype.html` — 视觉原型预览（墨色 + 琥珀金 + 宣纸白）
 
 ## Phase 4: 品牌定义
-**状态：** 部分完成（ICON 待做）
+**状态：** 已完成
 **目标：**
 - [x] 产品名称确认：Inkess Memory
 - [x] Slogan 确定："Memory that thinks like you do." / "像人一样思考的记忆系统。"
-- [ ] 应用 ICON 设计
+- [x] 应用 ICON 设计 — 水墨涟漪（琥珀底 + 墨滴落水 + 涟漪扩散）
 - [x] Landing Page（`home/index.html`）— 中英文双语、暗色模式、响应式、墨韵设计语言
 
 ## Phase 5: MVP 开发 — SDK + Server + MCP
@@ -98,11 +98,18 @@
 - [x] Claude Desktop 配置示例
 
 ### 5.7 测试
-- [x] Core 单元测试（`core/utils.test.ts` — 5 tests）
-- [x] SDK 单元测试（`sdk/cache/memory-cache.test.ts` — 8 tests）
-- [x] 插件单元测试（extraction 7 + retrieval 7 + conflict 4 = 18 tests）
-- [x] Server API 测试（`server/routes/sync.test.ts` — 8 tests）
-- [x] SDK + Server 集成测试（`tests/integration.test.ts` — 7 tests）
+- [x] Core 单元测试（`core/utils.test.ts` — 9 tests）
+- [x] SDK 单元测试
+  - `sdk/cache/memory-cache.test.ts` — 17 tests
+  - `sdk/cache/disk-cache.test.ts` — 7 tests
+  - `sdk/sync/sync-queue.test.ts` — 11 tests
+  - `sdk/plugin/plugin-manager.test.ts` — 13 tests
+  - `sdk/llm/index.test.ts` — 7 tests
+  - `sdk/client.test.ts` — 36 tests（全部公共 API 覆盖）
+- [x] 插件单元测试（extraction 7 + retrieval 7 + retrieval/index-store 17 + conflict 4 + decay 6 + consolidation 5 = 46 tests）
+- [x] Server API 测试（`server/routes/sync.test.ts` — 19 tests，含版本冲突检测、auth 边界、输入校验）
+- [x] SDK + Server 集成测试（`tests/integration.test.ts` — 8 tests）
+- **总计：15 个测试文件，173 个测试用例**
 
 ### 5.8 代码审查修复（已完成）
 - [x] C1: process() 提取管道修复（正确调用 extraction 插件）

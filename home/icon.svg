@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Amber gradient -->
+    <radialGradient id="amber" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#E8C76A"/>
+      <stop offset="50%" stop-color="#C4A35A"/>
+      <stop offset="100%" stop-color="#A08040"/>
+    </radialGradient>
+
+    <!-- Light highlight -->
+    <radialGradient id="highlight" cx="30%" cy="25%" r="35%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Amber body -->
+  <rect x="32" y="32" width="448" height="448" rx="112" ry="112" fill="url(#amber)"/>
+  <rect x="32" y="32" width="448" height="448" rx="112" ry="112" fill="none" stroke="#8C6E30" stroke-width="4" opacity="0.3"/>
+  <rect x="32" y="32" width="448" height="448" rx="112" ry="112" fill="url(#highlight)"/>
+
+  <!-- Ink ripples - concentric circles expanding from center -->
+  <!-- Water surface effect: slightly offset downward to show "drop landing" -->
+
+  <!-- Ripple 5 (outermost, most faded) -->
+  <ellipse cx="256" cy="272" rx="172" ry="100" fill="none"
+           stroke="#1A1A2E" stroke-width="4" opacity="0.07"/>
+
+  <!-- Ripple 4 -->
+  <ellipse cx="256" cy="270" rx="140" ry="82" fill="none"
+           stroke="#1A1A2E" stroke-width="6" opacity="0.12"/>
+
+  <!-- Ripple 3 -->
+  <ellipse cx="256" cy="268" rx="108" ry="64" fill="none"
+           stroke="#1A1A2E" stroke-width="8" opacity="0.2"/>
+
+  <!-- Ripple 2 -->
+  <ellipse cx="256" cy="266" rx="74" ry="44" fill="none"
+           stroke="#1A1A2E" stroke-width="10" opacity="0.32"/>
+
+  <!-- Ripple 1 (innermost, darkest) -->
+  <ellipse cx="256" cy="264" rx="38" ry="24" fill="none"
+           stroke="#1A1A2E" stroke-width="12" opacity="0.5"/>
+
+  <!-- The ink drop - falling from above, about to hit the surface -->
+  <!-- Drop body -->
+  <path d="M256 148 C256 148 240 178 240 194 C240 203 247 212 256 212 C265 212 272 203 272 194 C272 178 256 148 256 148Z"
+        fill="#1A1A2E" opacity="0.85"/>
+
+  <!-- Splash crown - small droplets rising from impact point -->
+  <circle cx="236" cy="242" r="5" fill="#1A1A2E" opacity="0.4"/>
+  <circle cx="276" cy="244" r="4.5" fill="#1A1A2E" opacity="0.35"/>
+  <circle cx="248" cy="236" r="3.5" fill="#1A1A2E" opacity="0.3"/>
+  <circle cx="268" cy="238" r="3" fill="#1A1A2E" opacity="0.25"/>
+
+  <!-- Tiny highlight on the drop -->
+  <ellipse cx="250" cy="182" rx="5" ry="7" fill="rgba(255,255,255,0.3)"/>
+</svg>
