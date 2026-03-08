@@ -1,6 +1,6 @@
 // Main client
 export { InkessMemory } from './client.js'
-export type { MemoryStats, RetrieveOptions } from './client.js'
+export type { MemoryStats, RetrieveOptions, ExportData, ImportResult } from './client.js'
 
 // Plugin system
 export { PluginManager } from './plugin/plugin-manager.js'

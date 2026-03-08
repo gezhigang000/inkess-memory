@@ -91,8 +91,8 @@ export class S3CompatibleStorage implements StorageProvider {
       const content = await this.s3Get(path)
       if (!content) {
         return {
-          entity_index: {},
-          topic_index: {},
+          entities: {},
+          topics: {},
           timeline: [],
           graph: {},
         }
@@ -101,8 +101,8 @@ export class S3CompatibleStorage implements StorageProvider {
     } catch (err) {
       if ((err as any).statusCode === 404) {
         return {
-          entity_index: {},
-          topic_index: {},
+          entities: {},
+          topics: {},
           timeline: [],
           graph: {},
         }

@@ -1,4 +1,5 @@
 import type {
+  IndexData,
   InkessMemoryConfig,
   LLMProviderInterface,
   Logger,
@@ -41,6 +42,18 @@ export interface RetrieveOptions {
   layer?: string
   entity?: string
   topic?: string
+}
+
+export interface ExportData {
+  version: '1.0'
+  exported_at: string
+  memories: Memory[]
+  indexes: IndexData
+}
+
+export interface ImportResult {
+  imported: number
+  skipped: number
 }
 
 export class InkessMemory {
@@ -471,6 +484,42 @@ export class InkessMemory {
   }
 
   /**
+   * Export all memories and indexes as a portable data structure.
+   */
+  export(): ExportData {
+    this.ensureInitialized()
+    return {
+      version: '1.0',
+      exported_at: nowISO(),
+      memories: this.cache.getAll(),
+      indexes: this.cache.getIndexes(),
+    }
+  }
+
+  /**
+   * Import memories and indexes from an ExportData structure.
+   * Skips memories that already exist (by ID).
+   */
+  importData(data: ExportData): ImportResult {
+    this.ensureInitialized()
+    let imported = 0
+    let skipped = 0
+    for (const memory of data.memories) {
+      if (this.cache.has(memory.id)) {
+        skipped++
+      } else {
+        this.cache.set(memory)
+        this.syncQueue.pushCreated(memory)
+        imported++
+      }
+    }
+    if (data.indexes) {
+      this.cache.updateIndexes(data.indexes)
+    }
+    return { imported, skipped }
+  }
+
+  /**
    * Delete a memory by ID.
    */
   async delete(id: string): Promise<boolean> {
@@ -523,7 +572,7 @@ export class InkessMemory {
    * Get a single memory by ID.
    */
   get(id: string): Memory | undefined {
-    return this.cache.get(id)
+    return this.cache.get(id) ?? undefined
   }
 
   /**
@@ -558,6 +607,58 @@ export class InkessMemory {
 
     this.initialized = false
     this.logger.info('InkessMemory closed')
+  }
+
+  /**
+   * Wrap an LLM call function to automatically inject relevant memories
+   * and extract new memories from the conversation.
+   */
+  wrap(
+    llmCall: (messages: Message[]) => Promise<string>,
+  ): (messages: Message[]) => Promise<string> {
+    return async (messages: Message[]): Promise<string> => {
+      this.ensureInitialized()
+
+      // 1. Build query from the last user message
+      const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')
+      const query = lastUserMessage?.content ?? ''
+
+      // 2. Retrieve relevant memories
+      let relevantMemories: Memory[] = []
+      if (query) {
+        relevantMemories = await this.retrieve(query)
+      }
+
+      // 3. Inject memories as system message
+      let augmentedMessages = [...messages]
+      if (relevantMemories.length > 0) {
+        const memoryContext = relevantMemories
+          .map((m) => `- [${m.type}] ${m.content}`)
+          .join('\n')
+
+        augmentedMessages = [
+          {
+            role: 'system' as const,
+            content: `Relevant memories about this user:\n${memoryContext}`,
+          },
+          ...messages,
+        ]
+      }
+
+      // 4. Call the original LLM function
+      const response = await llmCall(augmentedMessages)
+
+      // 5. Extract new memories from the conversation (async, non-blocking)
+      const fullConversation: Message[] = [
+        ...messages,
+        { role: 'assistant' as const, content: response },
+      ]
+      this.process(fullConversation).catch((err) => {
+        this.logger.warn('Background memory extraction failed', err)
+      })
+
+      return response
+    }
   }
 
   // --- Private Helpers ---

@@ -1,6 +1,10 @@
 node_modules/
 dist/
 .inkess-cache/
+.test-data/
+.test-data-*/
+.test-cache-*/
+.test-wrap-*/
 *.tsbuildinfo
 .wrangler/
 .dev.vars

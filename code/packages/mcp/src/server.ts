@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { InkessMemory } from '@inkess/memory'
 import type { InkessMemoryConfig, LLMProviderType } from '@inkess/memory-core'
-import { registerRetrieveTool, registerSaveTool, registerProcessTool, registerStatsTool } from './tools/index.js'
+import { registerRetrieveTool, registerSaveTool, registerProcessTool, registerStatsTool, registerDecayTool, registerConsolidateTool, registerGraphTool, registerExportTool } from './tools/index.js'
 
 export interface McpServerOptions {
   /** Override config instead of reading from environment */
@@ -73,6 +73,20 @@ async function loadPlugins(config: InkessMemoryConfig): Promise<InkessMemoryConf
     // Plugin not available; skip
   }
 
+  try {
+    const { decay } = await import('@inkess/plugin-decay')
+    plugins.push(decay())
+  } catch {
+    // Plugin not available; skip
+  }
+
+  try {
+    const { consolidation } = await import('@inkess/plugin-consolidation')
+    plugins.push(consolidation())
+  } catch {
+    // Plugin not available; skip
+  }
+
   return { ...config, plugins }
 }
 
@@ -95,6 +109,10 @@ export async function createServer(options?: McpServerOptions): Promise<{
   registerSaveTool(server, memory)
   registerProcessTool(server, memory)
   registerStatsTool(server, memory)
+  registerDecayTool(server, memory)
+  registerConsolidateTool(server, memory)
+  registerGraphTool(server, memory)
+  registerExportTool(server, memory)
 
   // Initialize memory (pull from server, etc.)
   await memory.init()

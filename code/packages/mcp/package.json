@@ -21,6 +21,8 @@
     "@inkess/plugin-extraction": "workspace:*",
     "@inkess/plugin-retrieval": "workspace:*",
     "@inkess/plugin-conflict": "workspace:*",
+    "@inkess/plugin-decay": "workspace:*",
+    "@inkess/plugin-consolidation": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.25 || ^4.0"
   },

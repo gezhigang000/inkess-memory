@@ -38,6 +38,12 @@ importers:
       '@inkess/plugin-conflict':
         specifier: workspace:*
         version: link:../plugins/conflict
+      '@inkess/plugin-consolidation':
+        specifier: workspace:*
+        version: link:../plugins/consolidation
+      '@inkess/plugin-decay':
+        specifier: workspace:*
+        version: link:../plugins/decay
       '@inkess/plugin-extraction':
         specifier: workspace:*
         version: link:../plugins/extraction
@@ -59,6 +65,26 @@ importers:
         version: 5.9.3
 
   packages/plugins/conflict:
+    dependencies:
+      '@inkess/memory-core':
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+
+  packages/plugins/consolidation:
+    dependencies:
+      '@inkess/memory-core':
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+
+  packages/plugins/decay:
     dependencies:
       '@inkess/memory-core':
         specifier: workspace:*

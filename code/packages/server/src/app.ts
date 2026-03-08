@@ -9,6 +9,8 @@ import { createKeysRoutes } from './routes/keys.js'
 
 export interface CreateAppOptions {
   storage: StorageProvider
+  /** Disable rate limiting (useful for tests). Default: false */
+  disableRateLimit?: boolean
 }
 
 /**
@@ -37,7 +39,9 @@ export function createApp(options: CreateAppOptions): Hono<AuthEnv> {
 
   // Auth + rate limiting for all /api/* routes
   app.use('/api/*', authMiddleware)
-  app.use('/api/*', rateLimitMiddleware)
+  if (!options.disableRateLimit) {
+    app.use('/api/*', rateLimitMiddleware)
+  }
 
   // ---- Routes ----
 

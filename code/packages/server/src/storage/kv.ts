@@ -31,8 +31,8 @@ export class KVIndexStorage {
     ])
 
     return {
-      entity_index: entityIndex ? JSON.parse(entityIndex) : {},
-      topic_index: topicIndex ? JSON.parse(topicIndex) : {},
+      entities: entityIndex ? JSON.parse(entityIndex) : {},
+      topics: topicIndex ? JSON.parse(topicIndex) : {},
       timeline: timeline ? JSON.parse(timeline) : [],
       graph: graph ? JSON.parse(graph) : {},
     }
@@ -40,8 +40,8 @@ export class KVIndexStorage {
 
   async putIndexes(keyHash: string, indexes: IndexData): Promise<void> {
     await Promise.all([
-      this.kv.put(this.getIndexKey(keyHash, 'entity'), JSON.stringify(indexes.entity_index)),
-      this.kv.put(this.getIndexKey(keyHash, 'topic'), JSON.stringify(indexes.topic_index)),
+      this.kv.put(this.getIndexKey(keyHash, 'entity'), JSON.stringify(indexes.entities)),
+      this.kv.put(this.getIndexKey(keyHash, 'topic'), JSON.stringify(indexes.topics)),
       this.kv.put(this.getIndexKey(keyHash, 'timeline'), JSON.stringify(indexes.timeline)),
       this.kv.put(this.getIndexKey(keyHash, 'graph'), JSON.stringify(indexes.graph)),
     ])

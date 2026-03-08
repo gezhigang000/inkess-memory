@@ -103,8 +103,8 @@ export class R2Storage implements StorageProvider {
 
     if (!object) {
       return {
-        entity_index: {},
-        topic_index: {},
+        entities: {},
+        topics: {},
         timeline: [],
         graph: {},
       }

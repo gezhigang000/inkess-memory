@@ -17,8 +17,8 @@ inkess-memory/
 │   │       ├── extraction/   # @inkess/plugin-extraction — LLM memory extraction
 │   │       ├── retrieval/    # @inkess/plugin-retrieval — index + LLM retrieval
 │   │       ├── conflict/     # @inkess/plugin-conflict — conflict detection
-│   │       ├── decay/        # @inkess/plugin-decay (Phase 6)
-│   │       └── consolidation/ # @inkess/plugin-consolidation (Phase 6)
+│   │       ├── decay/        # @inkess/plugin-decay — forgetting curve decay
+│   │       └── consolidation/ # @inkess/plugin-consolidation — short→long-term promotion
 │   ├── pnpm-workspace.yaml
 │   ├── package.json
 │   └── tsconfig.base.json
@@ -45,6 +45,8 @@ pnpm --filter @inkess/memory-mcp build
 pnpm --filter @inkess/plugin-extraction build
 pnpm --filter @inkess/plugin-retrieval build
 pnpm --filter @inkess/plugin-conflict build
+pnpm --filter @inkess/plugin-decay build
+pnpm --filter @inkess/plugin-consolidation build
 ```
 
 ## Key Design Decisions
@@ -60,8 +62,11 @@ pnpm --filter @inkess/plugin-conflict build
 
 - **Core engine (SDK)**: InkessMemory → PluginManager → [Plugins]
 - **Plugins communicate via hooks**: onBeforeExtract → onAfterExtract → onBeforeSave → onAfterSave
+- **Scheduled tasks**: decay + consolidation run on timers via PluginManager
 - **Sync flow**: SDK.init() pulls from Server → local cache. Changes push async in background.
 - **Memory layers**: working → short-term → long-term → archive (human-like memory model)
+- **Middleware**: `memory.wrap(llmCall)` auto-injects memories + extracts new ones
+- **Import/Export**: `memory.export()` / `memory.importData(data)` for portability
 
 ## Data Storage
 

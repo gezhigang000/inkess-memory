@@ -34,7 +34,7 @@
 - [ ] Landing Page（`home/index.html`）
 
 ## Phase 5: MVP 开发 — SDK + Server + MCP
-**状态：** 进行中
+**状态：** 基本完成（Cloudflare 部署待做）
 **目标：** 完成核心可用产品
 
 ### 5.1 项目初始化
@@ -98,11 +98,11 @@
 - [x] Claude Desktop 配置示例
 
 ### 5.7 测试
-- [ ] Core 单元测试
-- [ ] SDK 单元测试
-- [ ] 插件单元测试
-- [ ] Server API 测试
-- [ ] SDK + Server 集成测试
+- [x] Core 单元测试（`core/utils.test.ts` — 5 tests）
+- [x] SDK 单元测试（`sdk/cache/memory-cache.test.ts` — 8 tests）
+- [x] 插件单元测试（extraction 7 + retrieval 7 + conflict 4 = 18 tests）
+- [x] Server API 测试（`server/routes/sync.test.ts` — 8 tests）
+- [x] SDK + Server 集成测试（`tests/integration.test.ts` — 7 tests）
 
 ### 5.8 代码审查修复（已完成）
 - [x] C1: process() 提取管道修复（正确调用 extraction 插件）
@@ -113,21 +113,22 @@
 - [x] I8: 本地存储使用 dirname() 替代字符串切割（Windows 兼容）
 
 ## Phase 6: 增强记忆能力
-**状态：** 待开始
+**状态：** 已完成（核心能力）
 **目标：**
-- [ ] @inkess/plugin-decay（衰减插件）
-- [ ] @inkess/plugin-consolidation（整合插件）
-- [ ] 全部记忆类型支持（episodes / patterns / relations）
-- [ ] 关系图检索
-- [ ] 多 LLM provider 支持
+- [x] @inkess/plugin-decay（衰减插件 — 遗忘曲线 + 定时任务 + 自动归档）
+- [x] @inkess/plugin-consolidation（整合插件 — LLM 驱动短期→长期提升）
+- [x] 关系图检索（memory_graph MCP 工具，支持多跳遍历）
+- [x] MCP 工具（memory_decay, memory_consolidate, memory_graph）
+- [x] 全部记忆类型支持（episodes / patterns / relations — 已在 core 类型中支持）
+- [ ] 多 LLM provider 支持（已有 Anthropic / OpenAI / Custom，待扩展更多）
 - [ ] 增量同步优化
 
 ## Phase 7: 生态与高级能力
-**状态：** 待开始
+**状态：** 部分完成
 **目标：**
+- [x] 中间件模式（wrap）— memory.wrap(llmCall) 自动注入记忆 + 提取
+- [x] 记忆导入导出 — export() / importData() + memory_export MCP 工具
 - [ ] LangChain / LlamaIndex 集成
-- [ ] 中间件模式（wrap）
 - [ ] 记忆加密存储
 - [ ] 记忆可视化 Dashboard
 - [ ] 多用户隔离
-- [ ] 记忆导入导出
