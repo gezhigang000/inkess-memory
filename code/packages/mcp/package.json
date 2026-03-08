@@ -1,0 +1,33 @@
+{
+  "name": "@inkess/memory-mcp",
+  "version": "0.1.0",
+  "description": "MCP Server for Inkess Memory",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "inkess-memory-mcp": "./dist/index.js"
+  },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@inkess/memory-core": "workspace:*",
+    "@inkess/memory": "workspace:*",
+    "@inkess/plugin-extraction": "workspace:*",
+    "@inkess/plugin-retrieval": "workspace:*",
+    "@inkess/plugin-conflict": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.25 || ^4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.5",
+    "typescript": "^5.7.0"
+  },
+  "files": ["dist"],
+  "license": "MIT"
+}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inkess Memory - Visual Prototype</title>
+  <style>
+    :root {
+      --ink: #1A1A2E;
+      --amber: #C4A35A;
+      --amber-deep: #B8953E;
+      --paper: #FAF8F5;
+      --background: #FAF8F5;
+      --foreground: #2D2D2D;
+      --primary: #1A1A2E;
+      --primary-fg: #FFFFFF;
+      --secondary: #F5F3EF;
+      --muted: #F5F3EF;
+      --muted-fg: #8C8C8C;
+      --accent: rgba(196, 163, 90, 0.12);
+      --destructive: #C53030;
+      --success: #2F855A;
+      --border: #E8E4DE;
+      --ring: #C4A35A;
+      --card: #FFFFFF;
+      --card-fg: #2D2D2D;
+      --shadow: 0 2px 8px rgba(26, 26, 46, 0.08);
+      --shadow-lg: 0 8px 24px rgba(26, 26, 46, 0.12);
+      --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-mono: 'Geist Mono', 'Consolas', monospace;
+    }
+    [data-theme="dark"] {
+      --background: #1A1A2E; --foreground: #F0EDE8; --primary: #F0EDE8; --primary-fg: #1A1A2E;
+      --secondary: #2A2A45; --muted: #2A2A45; --muted-fg: #8C8C8C;
+      --accent: rgba(196, 163, 90, 0.15); --destructive: #E53E3E;
+      --border: #3A3A55; --card: #252540; --card-fg: #F0EDE8;
+      --shadow: none; --shadow-lg: none;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-sans); background: var(--background); color: var(--foreground); line-height: 1.6; transition: background 0.25s, color 0.25s; }
+    .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 100; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 16px; cursor: pointer; font-size: 14px; color: var(--foreground); box-shadow: var(--shadow); }
+    .theme-toggle:hover { border-color: var(--amber); }
+    .section { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+    .section + .section { border-top: 1px solid var(--border); }
+    h2 { font-size: 24px; font-weight: 600; margin-bottom: 24px; color: var(--amber-deep); }
+    h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+    p { color: var(--muted-fg); margin-bottom: 16px; }
+    .hero { text-align: center; padding: 80px 24px; max-width: 960px; margin: 0 auto; }
+    .hero h1 { font-family: var(--font-serif); font-size: 48px; font-weight: 700; margin-bottom: 16px; }
+    .hero .brand { color: var(--amber); }
+    .hero p { font-size: 18px; max-width: 600px; margin: 0 auto 32px; }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @keyframes inkDrop { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:0.7} }
+    .ink-dot { display:inline-block;width:8px;height:8px;background:var(--amber);border-radius:50%;margin-left:4px;vertical-align:super;animation:inkDrop 2s ease-in-out infinite; }
+    .btn { display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:var(--radius-md);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;transition:all 0.15s;border:1px solid transparent;height:36px; }
+    .btn-primary { background:var(--ink);color:white; } .btn-primary:hover { background:#2A2A45; }
+    .btn-outline { background:transparent;color:var(--foreground);border-color:var(--border); } .btn-outline:hover { background:var(--accent);border-color:var(--amber); }
+    .btn-ghost { background:transparent;color:var(--muted-fg); } .btn-ghost:hover { background:var(--accent); }
+    .color-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px; }
+    .color-swatch { border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border); }
+    .color-swatch .swatch { height:56px; }
+    .color-swatch .label { padding:8px 12px;font-size:12px;background:var(--card); }
+    .color-swatch .label strong { display:block;font-size:13px;margin-bottom:2px;color:var(--foreground); }
+    .color-swatch .label code { font-family:var(--font-mono);font-size:11px;color:var(--muted-fg); }
+    .code-block { background:var(--muted);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;font-family:var(--font-mono);font-size:14px;overflow-x:auto;line-height:1.6; }
+    .code-block .keyword { color:var(--ink); } .code-block .string { color:var(--success); } .code-block .comment { color:var(--muted-fg); }
+    [data-theme="dark"] .code-block .keyword { color:var(--amber); }
+    .card-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px; }
+    .card { background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow);transition:all 0.15s; }
+    .card:hover { box-shadow:var(--shadow-lg);transform:translateY(-2px); }
+    .card-icon { width:40px;height:40px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px; }
+    .card h3 { margin-bottom:8px; } .card p { font-size:14px;margin-bottom:0; }
+    .memory-item { background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;transition:all 0.15s; }
+    .memory-item:hover { border-color:var(--amber); }
+    .memory-header { display:flex;align-items:center;gap:8px;margin-bottom:8px; }
+    .memory-type { font-size:11px;font-weight:600;text-transform:uppercase;padding:2px 8px;border-radius:var(--radius-sm);letter-spacing:0.5px; }
+    .type-fact { background:rgba(47,133,90,0.1);color:#2F855A; }
+    .type-episode { background:rgba(26,26,46,0.08);color:#1A1A2E; }
+    .type-pattern { background:rgba(196,163,90,0.15);color:#B8953E; }
+    .type-relation { background:rgba(197,48,48,0.1);color:#C53030; }
+    [data-theme="dark"] .type-fact { background:rgba(47,133,90,0.2);color:#68D391; }
+    [data-theme="dark"] .type-episode { background:rgba(240,237,232,0.1);color:#F0EDE8; }
+    [data-theme="dark"] .type-pattern { background:rgba(196,163,90,0.2);color:#C4A35A; }
+    [data-theme="dark"] .type-relation { background:rgba(229,62,62,0.2);color:#FC8181; }
+    .memory-confidence { margin-left:auto;font-size:12px;color:var(--muted-fg);font-family:var(--font-mono); }
+    .memory-content { font-size:14px;margin-bottom:8px;color:var(--foreground); }
+    .memory-meta { display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted-fg); }
+    .memory-tag { background:var(--muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1px 6px;font-size:11px;font-family:var(--font-mono); }
+    .arch-box { border:2px solid var(--ink);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;text-align:center;font-weight:500;font-size:14px; }
+    .arch-box.engine { background:rgba(26,26,46,0.05); }
+    .arch-box.server { background:rgba(196,163,90,0.08);border-color:var(--amber); }
+    [data-theme="dark"] .arch-box.engine { background:rgba(240,237,232,0.05);border-color:var(--foreground); }
+    .arch-arrow { text-align:center;font-size:20px;color:var(--muted-fg);padding:4px 0; }
+    .plugin-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px; }
+    .plugin-chip { background:rgba(196,163,90,0.1);border:1px solid var(--amber);border-radius:var(--radius-md);padding:8px 12px;font-size:13px;text-align:center;font-weight:500;color:var(--amber-deep); }
+    [data-theme="dark"] .plugin-chip { color:var(--amber); }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Dark Mode</button>
+
+  <div class="hero">
+    <h1><span class="brand">Inkess</span> Memory<span class="ink-dot"></span></h1>
+    <p>A plugin-based memory SDK for LLM applications. Remote storage, local runtime, zero latency.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#">Get Started</a>
+      <a class="btn btn-outline" href="#">Documentation</a>
+      <a class="btn btn-ghost" href="#">GitHub</a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Color Palette</h2>
+    <div class="color-grid">
+      <div class="color-swatch"><div class="swatch" style="background:#1A1A2E"></div><div class="label"><strong>Ink</strong><code>#1A1A2E</code></div></div>
+      <div class="color-swatch"><div class="swatch" style="background:#C4A35A"></div><div class="label"><strong>Amber</strong><code>#C4A35A</code></div></div>
+      <div class="color-swatch"><div class="swatch" style="background:#FAF8F5"></div><div class="label"><strong>Paper</strong><code>#FAF8F5</code></div></div>
+      <div class="color-swatch"><div class="swatch" style="background:#2F855A"></div><div class="label"><strong>Success</strong><code>#2F855A</code></div></div>
+      <div class="color-swatch"><div class="swatch" style="background:#B8953E"></div><div class="label"><strong>Warning</strong><code>#B8953E</code></div></div>
+      <div class="color-swatch"><div class="swatch" style="background:#C53030"></div><div class="label"><strong>Destructive</strong><code>#C53030</code></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Buttons</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary">Primary</button>
+      <button class="btn btn-outline">Outline</button>
+      <button class="btn btn-ghost">Ghost</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Code Block</h2>
+    <div class="code-block">
+      <span class="keyword">import</span> { InkessMemory } <span class="keyword">from</span> <span class="string">'@inkess/memory'</span><br>
+      <span class="keyword">import</span> { extraction } <span class="keyword">from</span> <span class="string">'@inkess/plugin-extraction'</span><br>
+      <span class="keyword">import</span> { retrieval } <span class="keyword">from</span> <span class="string">'@inkess/plugin-retrieval'</span><br><br>
+      <span class="keyword">const</span> memory = <span class="keyword">new</span> InkessMemory({<br>
+      &nbsp;&nbsp;server: { apiKey: process.env.INKESS_MEMORY_KEY },<br>
+      &nbsp;&nbsp;llm: { provider: <span class="string">'anthropic'</span>, apiKey: process.env.ANTHROPIC_API_KEY },<br>
+      &nbsp;&nbsp;plugins: [extraction(), retrieval({ maxResults: 10 })],<br>
+      })<br><br>
+      <span class="keyword">await</span> memory.init() <span class="comment">// Pull memories from server</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Plugin Architecture</h2>
+    <div class="arch-box engine">Core Engine (Cache + Sync + Plugin Manager)</div>
+    <div class="arch-arrow">&#8595;</div>
+    <div class="plugin-grid">
+      <div class="plugin-chip">Extraction</div>
+      <div class="plugin-chip">Retrieval</div>
+      <div class="plugin-chip">Decay</div>
+      <div class="plugin-chip">Consolidation</div>
+      <div class="plugin-chip">Conflict</div>
+      <div class="plugin-chip">Your Plugin</div>
+    </div>
+    <div class="arch-arrow">&#8595;</div>
+    <div class="arch-box server">Inkess Memory Server (Storage + Sync + Auth)</div>
+  </div>
+
+  <div class="section">
+    <h2>Features</h2>
+    <div class="card-grid">
+      <div class="card"><div class="card-icon" style="background:rgba(26,26,46,0.06)">&#x1f9e0;</div><h3>Human-like Memory</h3><p>Layered architecture: working, short-term, long-term, and archive.</p></div>
+      <div class="card"><div class="card-icon" style="background:rgba(196,163,90,0.12)">&#x1f50c;</div><h3>Plugin System</h3><p>All capabilities are plugins. Official or custom, mix and match.</p></div>
+      <div class="card"><div class="card-icon" style="background:rgba(47,133,90,0.1)">&#x26a1;</div><h3>Zero Latency</h3><p>Remote storage, local runtime. No network delay on retrieval.</p></div>
+      <div class="card"><div class="card-icon" style="background:rgba(196,163,90,0.08)">&#x1f511;</div><h3>One Key, Everywhere</h3><p>Switch devices, switch projects. Memories follow you.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Memory Items</h2>
+    <div class="memory-item"><div class="memory-header"><span class="memory-type type-fact">FACT</span><span class="memory-confidence">0.95</span></div><div class="memory-content">User is allergic to peanuts</div><div class="memory-meta"><span class="memory-tag">health</span><span class="memory-tag">food</span><span style="margin-left:auto">2026-03-08</span></div></div>
+    <div class="memory-item"><div class="memory-header"><span class="memory-type type-pattern">PATTERN</span><span class="memory-confidence">0.82</span></div><div class="memory-content">User prefers dark mode and minimal UI design</div><div class="memory-meta"><span class="memory-tag">preference</span><span class="memory-tag">ui</span><span style="margin-left:auto">2026-03-07</span></div></div>
+    <div class="memory-item"><div class="memory-header"><span class="memory-type type-episode">EPISODE</span><span class="memory-confidence">0.88</span></div><div class="memory-content">Discussed migration from React to Svelte for the dashboard</div><div class="memory-meta"><span class="memory-tag">tech</span><span class="memory-tag">architecture</span><span style="margin-left:auto">2026-03-06</span></div></div>
+    <div class="memory-item"><div class="memory-header"><span class="memory-type type-relation">RELATION</span><span class="memory-confidence">0.90</span></div><div class="memory-content">Project "Inkess Memory" uses TypeScript + Hono</div><div class="memory-meta"><span class="memory-tag">project</span><span class="memory-tag">tech-stack</span><span style="margin-left:auto">2026-03-08</span></div></div>
+  </div>
+
+  <script>function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'':'dark'}</script>
+</body>
+</html>
