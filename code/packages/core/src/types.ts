@@ -187,7 +187,7 @@ export interface LLMConfig {
 // ===== Cache Interface =====
 
 export interface MemoryCacheInterface {
-  get(id: string): Memory | undefined
+  get(id: string): Memory | null
   getAll(): Memory[]
   getByEntity(entity: string): Memory[]
   getByTopic(topic: string): Memory[]

@@ -1,0 +1,39 @@
+name = "inkess-memory-server"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+# Cloudflare Workers configuration
+workers_dev = true
+route = ""
+zone_id = ""
+
+# R2 bucket binding
+[[r2_buckets]]
+binding = "MEMORY_BUCKET"
+bucket_name = "inkess-memory-production"
+preview_bucket_name = "inkess-memory-preview"
+
+# KV namespace binding
+[[kv_namespaces]]
+binding = "MEMORY_KV"
+id = ""  # Fill with your KV namespace ID
+preview_id = ""  # Fill with your preview KV namespace ID
+
+# Environment variables
+[vars]
+ENVIRONMENT = "production"
+
+# Secrets (set via: wrangler secret put <NAME>)
+# API_KEY_SALT - Random string for API key hashing
+# Run: wrangler secret put API_KEY_SALT
+
+# Build configuration
+[build]
+command = "pnpm build"
+
+[build.upload]
+format = "service-worker"
+
+# Limits
+[limits]
+cpu_ms = 50

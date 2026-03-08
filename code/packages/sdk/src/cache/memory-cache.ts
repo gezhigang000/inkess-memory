@@ -22,8 +22,8 @@ export class MemoryCache implements MemoryCacheInterface {
     this.maxItems = maxItems
   }
 
-  get(id: string): Memory | undefined {
-    return this.memories.get(id)
+  get(id: string): Memory | null {
+    return this.memories.get(id) ?? null
   }
 
   getAll(): Memory[] {
