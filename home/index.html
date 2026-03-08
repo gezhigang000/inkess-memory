@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inkess Memory — Memory that thinks like you do.</title>
+  <meta name="description" content="A plugin-based memory SDK for LLM applications. Remote storage, local runtime, zero latency.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1A1A2E;
+      --amber: #C4A35A;
+      --amber-deep: #B8953E;
+      --amber-glow: rgba(196, 163, 90, 0.25);
+      --paper: #FAF8F5;
+      --background: #FAF8F5;
+      --foreground: #2D2D2D;
+      --primary: #1A1A2E;
+      --primary-fg: #FFFFFF;
+      --secondary: #F5F3EF;
+      --muted: #F5F3EF;
+      --muted-fg: #8C8C8C;
+      --accent: rgba(196, 163, 90, 0.12);
+      --success: #2F855A;
+      --border: #E8E4DE;
+      --card: #FFFFFF;
+      --card-fg: #2D2D2D;
+      --shadow: 0 2px 8px rgba(26, 26, 46, 0.08);
+      --shadow-lg: 0 8px 24px rgba(26, 26, 46, 0.12);
+      --shadow-xl: 0 16px 48px rgba(26, 26, 46, 0.16);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --radius-xl: 12px;
+      --radius-2xl: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-serif-cn: 'Noto Serif SC', serif;
+      --font-sans-cn: 'Noto Sans SC', sans-serif;
+      --font-mono: 'Geist Mono', 'Consolas', 'Monaco', monospace;
+    }
+
+    [data-theme="dark"] {
+      --background: #1A1A2E;
+      --foreground: #F0EDE8;
+      --primary: #F0EDE8;
+      --primary-fg: #1A1A2E;
+      --secondary: #2A2A45;
+      --muted: #2A2A45;
+      --muted-fg: #8C8C8C;
+      --accent: rgba(196, 163, 90, 0.15);
+      --border: #3A3A55;
+      --card: #252540;
+      --card-fg: #F0EDE8;
+      --shadow: none;
+      --shadow-lg: none;
+      --shadow-xl: none;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Language & Theme Toggle ---- */
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+    .control-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      box-shadow: var(--shadow);
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+    .control-btn:hover { border-color: var(--amber); color: var(--amber); }
+    [data-theme="dark"] .control-btn { box-shadow: none; border-color: var(--border); }
+
+    /* ---- Nav ---- */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(250, 248, 245, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.25s;
+    }
+    [data-theme="dark"] .nav { background: rgba(26, 26, 46, 0.85); }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-logo {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--foreground);
+      text-decoration: none;
+    }
+    .nav-logo .amber { color: var(--amber); }
+    .nav-links { display: flex; gap: 24px; margin-left: auto; margin-right: 120px; }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted-fg);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--amber); }
+
+    /* ---- Utility ---- */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 96px 0; }
+    .section-alt { background: var(--secondary); }
+    [data-theme="dark"] .section-alt { background: var(--secondary); }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 18px;
+      color: var(--muted-fg);
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 48px;
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: white;
+    }
+    .btn-primary:hover { background: #2A2A45; box-shadow: 0 4px 16px rgba(26, 26, 46, 0.2); }
+    [data-theme="dark"] .btn-primary { background: var(--amber); color: var(--ink); }
+    [data-theme="dark"] .btn-primary:hover { background: #d4b36a; }
+    .btn-outline {
+      background: transparent;
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--amber); color: var(--amber); background: var(--accent); }
+
+    /* ---- Hero ---- */
+    .hero {
+      padding-top: 140px;
+      padding-bottom: 96px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--amber-glow) 0%, transparent 70%);
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    [data-theme="dark"] .hero::before { opacity: 0.15; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: var(--accent);
+      border: 1px solid rgba(196, 163, 90, 0.3);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--amber-deep);
+      margin-bottom: 32px;
+    }
+    [data-theme="dark"] .hero-badge { color: var(--amber); }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .hero h1 .amber { color: var(--amber); }
+    @keyframes inkDrop { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.6} }
+    .ink-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--amber);
+      border-radius: 50%;
+      margin-left: 4px;
+      vertical-align: super;
+      animation: inkDrop 2s ease-in-out infinite;
+    }
+
+    .hero-slogan {
+      font-size: 22px;
+      color: var(--muted-fg);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+    }
+    .hero-code {
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    [data-theme="dark"] .hero-code { border-color: var(--border); box-shadow: none; }
+    .hero-code-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--muted);
+    }
+    .hero-code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .hero-code-body {
+      padding: 20px 24px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .kw { color: #7c3aed; }
+    .str { color: var(--success); }
+    .cmt { color: var(--muted-fg); font-style: italic; }
+    .fn { color: #2563eb; }
+    [data-theme="dark"] .kw { color: #a78bfa; }
+    [data-theme="dark"] .fn { color: #60a5fa; }
+    [data-theme="dark"] .str { color: #6ee7b7; }
+
+    /* ---- Features Grid ---- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s;
+    }
+    .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    [data-theme="dark"] .feature-card { box-shadow: none; }
+    [data-theme="dark"] .feature-card:hover { border-color: var(--amber); transform: translateY(-2px); }
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    .feature-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--muted-fg); line-height: 1.6; }
+
+    /* ---- Architecture ---- */
+    .arch-visual {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .arch-layer {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px 32px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .arch-layer.engine {
+      background: rgba(26, 26, 46, 0.04);
+      border-color: var(--ink);
+    }
+    [data-theme="dark"] .arch-layer.engine {
+      background: rgba(240, 237, 232, 0.04);
+      border-color: var(--foreground);
+    }
+    .arch-layer.server {
+      background: rgba(196, 163, 90, 0.06);
+      border-color: var(--amber);
+    }
+    .arch-layer-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .arch-arrow {
+      text-align: center;
+      font-size: 24px;
+      color: var(--muted-fg);
+      padding: 8px 0;
+    }
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .plugin-chip {
+      background: rgba(196, 163, 90, 0.1);
+      border: 1px solid rgba(196, 163, 90, 0.4);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 500;
+      color: var(--amber-deep);
+    }
+    [data-theme="dark"] .plugin-chip { color: var(--amber); }
+
+    /* ---- Comparison ---- */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .comparison-table th,
+    .comparison-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .comparison-table th {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted-fg);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--muted);
+    }
+    .comparison-table td:last-child {
+      color: var(--amber-deep);
+      font-weight: 600;
+    }
+    [data-theme="dark"] .comparison-table td:last-child { color: var(--amber); }
+    .comparison-table tr:hover td { background: var(--accent); }
+    .comparison-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    [data-theme="dark"] .comparison-wrap { box-shadow: none; }
+
+    /* ---- Use Cases ---- */
+    .use-cases {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+    .use-case {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+    [data-theme="dark"] .use-case { box-shadow: none; }
+    .use-case-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+    .use-case-label.personal { background: rgba(196, 163, 90, 0.12); color: var(--amber-deep); }
+    .use-case-label.dev { background: rgba(47, 133, 90, 0.1); color: var(--success); }
+    [data-theme="dark"] .use-case-label.personal { color: var(--amber); }
+    [data-theme="dark"] .use-case-label.dev { color: #68d391; }
+    .use-case h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    .use-case p { font-size: 14px; color: var(--muted-fg); }
+    .use-case-dialogue {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--muted);
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    .use-case-dialogue .user { color: var(--foreground); font-weight: 500; }
+    .use-case-dialogue .ai { color: var(--amber-deep); }
+    [data-theme="dark"] .use-case-dialogue .ai { color: var(--amber); }
+    .use-case-dialogue .note { color: var(--muted-fg); font-style: italic; font-size: 12px; }
+
+    /* ---- CTA ---- */
+    .cta-section {
+      text-align: center;
+      padding: 96px 24px;
+    }
+    .cta-section h2 {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .cta-section p {
+      font-size: 18px;
+      color: var(--muted-fg);
+      margin-bottom: 32px;
+    }
+    .cta-install {
+      display: inline-block;
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 28px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: var(--foreground);
+      margin-bottom: 24px;
+      user-select: all;
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 0;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-brand {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .footer-brand .amber { color: var(--amber); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      font-size: 14px;
+      color: var(--muted-fg);
+      text-decoration: none;
+    }
+    .footer-links a:hover { color: var(--amber); }
+    .footer-copy { font-size: 13px; color: var(--muted-fg); }
+
+    /* ---- i18n ---- */
+    [data-lang="en"] .cn { display: none; }
+    [data-lang="cn"] .en { display: none; }
+    [data-lang="cn"] .hero h1 { font-family: var(--font-serif-cn); font-size: 52px; }
+    [data-lang="cn"] .section-title { font-family: var(--font-serif-cn); font-size: 32px; }
+    [data-lang="cn"] .cta-section h2 { font-family: var(--font-serif-cn); font-size: 36px; }
+    [data-lang="cn"] body { font-family: var(--font-sans-cn), var(--font-sans); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 40px; }
+      [data-lang="cn"] .hero h1 { font-size: 36px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .use-cases { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .section { padding: 64px 0; }
+      .hero { padding-top: 100px; padding-bottom: 64px; }
+      .footer-inner { flex-direction: column; gap: 24px; text-align: center; }
+      .section-title { font-size: 28px; }
+      [data-lang="cn"] .section-title { font-size: 26px; }
+    }
+
+    /* ---- Animations ---- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      opacity: 0;
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-in { animation: none; opacity: 1; }
+      .ink-dot { animation: none; }
+    }
+  </style>
+</head>
+<body data-lang="en">
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="control-btn" onclick="toggleLang()" id="langBtn">CN</button>
+    <button class="control-btn" onclick="toggleTheme()" id="themeBtn">Dark</button>
+  </div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo"><span class="amber">Inkess</span> Memory</a>
+      <div class="nav-links">
+        <a href="#features">
+          <span class="en">Features</span>
+          <span class="cn">特性</span>
+        </a>
+        <a href="#architecture">
+          <span class="en">Architecture</span>
+          <span class="cn">架构</span>
+        </a>
+        <a href="#comparison">
+          <span class="en">Compare</span>
+          <span class="cn">对比</span>
+        </a>
+        <a href="#use-cases">
+          <span class="en">Use Cases</span>
+          <span class="cn">场景</span>
+        </a>
+        <a href="https://github.com/nicepkg/inkess-memory">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge animate-in">
+        <span class="en">Open Source SDK for LLM Memory</span>
+        <span class="cn">LLM 记忆管理开源 SDK</span>
+      </div>
+
+      <h1 class="animate-in delay-1">
+        <span class="en"><span class="amber">Inkess</span> Memory<span class="ink-dot"></span></span>
+        <span class="cn"><span class="amber">Inkess</span> Memory<span class="ink-dot"></span></span>
+      </h1>
+
+      <p class="hero-slogan animate-in delay-2">
+        <span class="en">Memory that thinks like you do.</span>
+        <span class="cn">像人一样思考的记忆系统。</span>
+      </p>
+
+      <p class="hero-slogan animate-in delay-2" style="font-size:16px; margin-top:-24px;">
+        <span class="en">A plugin-based memory SDK for LLM applications.<br>Remote storage. Local runtime. Zero latency.</span>
+        <span class="cn">面向 LLM 应用的插件化记忆 SDK。<br>远程存储，本地运行，零延迟。</span>
+      </p>
+
+      <div class="hero-actions animate-in delay-3">
+        <a class="btn btn-primary" href="#get-started">
+          <span class="en">Get Started</span>
+          <span class="cn">开始使用</span>
+        </a>
+        <a class="btn btn-outline" href="https://github.com/nicepkg/inkess-memory">
+          GitHub
+        </a>
+      </div>
+
+      <div class="hero-code animate-in delay-4">
+        <div class="hero-code-header">
+          <div class="hero-code-dot" style="background:#FF5F57"></div>
+          <div class="hero-code-dot" style="background:#FFBD2E"></div>
+          <div class="hero-code-dot" style="background:#28C840"></div>
+        </div>
+        <div class="hero-code-body">
+          <span class="kw">import</span> { InkessMemory } <span class="kw">from</span> <span class="str">'@inkess/memory'</span><br>
+          <span class="kw">import</span> { extraction } <span class="kw">from</span> <span class="str">'@inkess/plugin-extraction'</span><br>
+          <span class="kw">import</span> { retrieval } <span class="kw">from</span> <span class="str">'@inkess/plugin-retrieval'</span><br><br>
+          <span class="kw">const</span> memory = <span class="kw">new</span> <span class="fn">InkessMemory</span>({<br>
+          &nbsp;&nbsp;server: { apiKey: process.env.<span class="fn">INKESS_KEY</span> },<br>
+          &nbsp;&nbsp;llm: { provider: <span class="str">'anthropic'</span>, apiKey: process.env.<span class="fn">ANTHROPIC_KEY</span> },<br>
+          &nbsp;&nbsp;plugins: [<span class="fn">extraction</span>(), <span class="fn">retrieval</span>()],<br>
+          })<br><br>
+          <span class="kw">await</span> memory.<span class="fn">init</span>() <span class="cmt">// Pull memories from server</span><br><br>
+          <span class="cmt">// Wrap any LLM call with automatic memory</span><br>
+          <span class="kw">const</span> chat = memory.<span class="fn">wrap</span>(myLLMCall)<br>
+          <span class="kw">const</span> reply = <span class="kw">await</span> <span class="fn">chat</span>([{ role: <span class="str">'user'</span>, content: <span class="str">'Hi!'</span> }])
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section section-alt" id="features">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="en">Built for Developers</span>
+        <span class="cn">为开发者而生</span>
+      </h2>
+      <p class="section-subtitle">
+        <span class="en">Everything you need to give your AI application persistent, intelligent memory.</span>
+        <span class="cn">让你的 AI 应用拥有持久、智能的记忆能力。</span>
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(26,26,46,0.06)">
+            <span class="en">&#x1f9e0;</span><span class="cn">&#x1f9e0;</span>
+          </div>
+          <h3>
+            <span class="en">Human-like Memory</span>
+            <span class="cn">仿生记忆</span>
+          </h3>
+          <p>
+            <span class="en">Four-layer architecture mirrors how humans remember: working, short-term, long-term, and archive. Memories decay, consolidate, and strengthen with use.</span>
+            <span class="cn">四层架构模拟人类记忆：工作记忆、短期记忆、长期记忆和归档。记忆会自然衰减、整合和强化。</span>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(196,163,90,0.12)">&#x1f50c;</div>
+          <h3>
+            <span class="en">Plugin System</span>
+            <span class="cn">插件系统</span>
+          </h3>
+          <p>
+            <span class="en">All memory intelligence is pluggable. Use official plugins for extraction, retrieval, decay, consolidation, and conflict detection — or build your own.</span>
+            <span class="cn">所有记忆智能能力皆可插拔。使用官方插件实现提取、检索、衰减、整合和冲突检测，或自定义你自己的插件。</span>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(47,133,90,0.1)">&#x26a1;</div>
+          <h3>
+            <span class="en">Zero Latency</span>
+            <span class="cn">零延迟</span>
+          </h3>
+          <p>
+            <span class="en">Git-like architecture: pull memories once, run everything locally. No network round-trip on retrieval. Works offline, syncs when connected.</span>
+            <span class="cn">类 Git 架构：拉取一次，全部本地运行。检索无需网络往返。离线可用，联网自动同步。</span>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(196,163,90,0.08)">&#x1f511;</div>
+          <h3>
+            <span class="en">One Key, Everywhere</span>
+            <span class="cn">一个 Key，走遍天下</span>
+          </h3>
+          <p>
+            <span class="en">Switch devices, switch projects. Your memories follow you. One API key, one init() call — full context restored.</span>
+            <span class="cn">换设备、换项目，记忆跟人走。一个 API Key，一次 init() 调用，完整上下文恢复。</span>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(26,26,46,0.06)">&#x1f916;</div>
+          <h3>
+            <span class="en">Bring Your Own LLM</span>
+            <span class="cn">自带 LLM</span>
+          </h3>
+          <p>
+            <span class="en">Use your own API keys for Anthropic, OpenAI, or any OpenAI-compatible provider. Server has zero LLM cost.</span>
+            <span class="cn">使用你自己的 Anthropic、OpenAI 或兼容 API 密钥。Server 端零 LLM 成本。</span>
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(47,133,90,0.1)">&#x1f4e6;</div>
+          <h3>
+            <span class="en">MCP Ready</span>
+            <span class="cn">MCP 就绪</span>
+          </h3>
+          <p>
+            <span class="en">Built-in MCP server adapter. Connect to Claude Desktop, Cursor, or any MCP-compatible client with zero code.</span>
+            <span class="cn">内置 MCP 服务适配器。零代码接入 Claude Desktop、Cursor 或任何 MCP 客户端。</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section class="section" id="architecture">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="en">Architecture</span>
+        <span class="cn">系统架构</span>
+      </h2>
+      <p class="section-subtitle">
+        <span class="en">SDK runs locally for zero latency. Server handles storage and sync. Like Git for memory.</span>
+        <span class="cn">SDK 本地运行，零延迟。Server 负责存储与同步。记忆版 Git。</span>
+      </p>
+
+      <div class="arch-visual">
+        <div class="arch-layer engine">
+          <div class="arch-layer-title">
+            <span class="en">SDK — Local Runtime</span>
+            <span class="cn">SDK — 本地运行时</span>
+          </div>
+          <div style="font-size:14px;color:var(--muted-fg);margin-bottom:12px">
+            <span class="en">Cache + Plugin Manager + Sync Engine + LLM Provider</span>
+            <span class="cn">缓存 + 插件管理器 + 同步引擎 + LLM 提供者</span>
+          </div>
+          <div class="plugin-grid">
+            <div class="plugin-chip">Extraction</div>
+            <div class="plugin-chip">Retrieval</div>
+            <div class="plugin-chip">Decay</div>
+            <div class="plugin-chip">Consolidation</div>
+            <div class="plugin-chip">Conflict</div>
+            <div class="plugin-chip">
+              <span class="en">Your Plugin</span>
+              <span class="cn">自定义插件</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">&#8597;</div>
+
+        <div class="arch-layer server">
+          <div class="arch-layer-title">
+            <span class="en">Server — Remote Storage</span>
+            <span class="cn">Server — 远程存储</span>
+          </div>
+          <div style="font-size:14px;color:var(--muted-fg)">
+            <span class="en">Auth + Sync API + File Storage (R2/S3) + Indexes (KV)</span>
+            <span class="cn">鉴权 + 同步 API + 文件存储 (R2/S3) + 索引 (KV)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section class="section section-alt" id="comparison">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="en">How We Compare</span>
+        <span class="cn">方案对比</span>
+      </h2>
+      <p class="section-subtitle">
+        <span class="en">No vector database. No graph database. No server-side LLM cost.</span>
+        <span class="cn">无需向量数据库，无需图数据库，Server 端零 LLM 成本。</span>
+      </p>
+
+      <div class="comparison-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Mem0</th>
+              <th>Zep</th>
+              <th>Letta</th>
+              <th>Inkess Memory</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="en">Storage</span>
+                <span class="cn">存储</span>
+              </td>
+              <td>
+                <span class="en">Vector DB</span>
+                <span class="cn">向量数据库</span>
+              </td>
+              <td>
+                <span class="en">Graph + Vector</span>
+                <span class="cn">图 + 向量</span>
+              </td>
+              <td>PostgreSQL</td>
+              <td>
+                <span class="en">File Storage</span>
+                <span class="cn">文件存储</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="en">LLM Cost</span>
+                <span class="cn">LLM 成本</span>
+              </td>
+              <td>
+                <span class="en">Server-side</span>
+                <span class="cn">服务端承担</span>
+              </td>
+              <td>
+                <span class="en">Server-side</span>
+                <span class="cn">服务端承担</span>
+              </td>
+              <td>
+                <span class="en">Server-side</span>
+                <span class="cn">服务端承担</span>
+              </td>
+              <td>
+                <span class="en">Client-side (yours)</span>
+                <span class="cn">客户端（你的）</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="en">Latency</span>
+                <span class="cn">延迟</span>
+              </td>
+              <td>
+                <span class="en">Network</span>
+                <span class="cn">网络延迟</span>
+              </td>
+              <td>
+                <span class="en">Network</span>
+                <span class="cn">网络延迟</span>
+              </td>
+              <td>
+                <span class="en">Low</span>
+                <span class="cn">低</span>
+              </td>
+              <td>
+                <span class="en">Zero</span>
+                <span class="cn">零</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="en">Offline</span>
+                <span class="cn">离线支持</span>
+              </td>
+              <td>&#x2717;</td>
+              <td>&#x2717;</td>
+              <td>&#x2713;</td>
+              <td>&#x2713;</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="en">Memory Model</span>
+                <span class="cn">记忆模型</span>
+              </td>
+              <td>
+                <span class="en">Flat vector</span>
+                <span class="cn">扁平向量</span>
+              </td>
+              <td>
+                <span class="en">Temporal graph</span>
+                <span class="cn">时序图谱</span>
+              </td>
+              <td>
+                <span class="en">OS memory blocks</span>
+                <span class="cn">OS 内存块</span>
+              </td>
+              <td>
+                <span class="en">Human-like layers</span>
+                <span class="cn">仿生分层</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="en">Plugin System</span>
+                <span class="cn">插件系统</span>
+              </td>
+              <td>&#x2717;</td>
+              <td>&#x2717;</td>
+              <td>&#x2717;</td>
+              <td>&#x2713;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="section" id="use-cases">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="en">Use Cases</span>
+        <span class="cn">应用场景</span>
+      </h2>
+      <p class="section-subtitle">
+        <span class="en">From personal assistants to production chatbots.</span>
+        <span class="cn">从个人 AI 助手到生产级聊天机器人。</span>
+      </p>
+
+      <div class="use-cases">
+        <div class="use-case">
+          <span class="use-case-label personal">
+            <span class="en">Personal AI</span>
+            <span class="cn">个人 AI</span>
+          </span>
+          <h3>
+            <span class="en">Long-term Personal Memory</span>
+            <span class="cn">长期个人记忆</span>
+          </h3>
+          <p>
+            <span class="en">Your AI remembers preferences, habits, and past conversations across sessions.</span>
+            <span class="cn">你的 AI 能跨会话记住偏好、习惯和历史对话要点。</span>
+          </p>
+          <div class="use-case-dialogue">
+            <div class="user">
+              <span class="en">User: "I'm allergic to peanuts, suggest some restaurants"</span>
+              <span class="cn">用户："我对花生过敏，帮我推荐餐厅"</span>
+            </div>
+            <div class="note">
+              <span class="en">(3 days later)</span>
+              <span class="cn">（3 天后）</span>
+            </div>
+            <div class="user">
+              <span class="en">User: "Help me order food"</span>
+              <span class="cn">用户："帮我点外卖"</span>
+            </div>
+            <div class="ai">
+              <span class="en">AI: Automatically avoids peanut-containing options</span>
+              <span class="cn">AI：自动避开含花生的选项</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="use-case">
+          <span class="use-case-label dev">
+            <span class="en">Developer</span>
+            <span class="cn">开发者</span>
+          </span>
+          <h3>
+            <span class="en">Context-Aware Coding Assistant</span>
+            <span class="cn">上下文感知编程助手</span>
+          </h3>
+          <p>
+            <span class="en">AI remembers your tech stack, coding style, and project decisions.</span>
+            <span class="cn">AI 记住你的技术栈、编码风格和项目决策。</span>
+          </p>
+          <div class="use-case-dialogue">
+            <div class="user">
+              <span class="en">User: "Add a new API endpoint"</span>
+              <span class="cn">用户："添加一个新的 API 端点"</span>
+            </div>
+            <div class="ai">
+              <span class="en">AI: Uses Hono + TypeScript (remembered from past sessions), follows your naming conventions</span>
+              <span class="cn">AI：自动使用 Hono + TypeScript（从历史会话记住），遵循你的命名规范</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="use-case">
+          <span class="use-case-label dev">
+            <span class="en">Customer Support</span>
+            <span class="cn">客户服务</span>
+          </span>
+          <h3>
+            <span class="en">Cross-Session Support Bot</span>
+            <span class="cn">跨会话客服机器人</span>
+          </h3>
+          <p>
+            <span class="en">Bot remembers previous tickets, solutions, and customer preferences.</span>
+            <span class="cn">机器人记住之前的工单、解决方案和客户偏好。</span>
+          </p>
+          <div class="use-case-dialogue">
+            <div class="user">
+              <span class="en">User: "The network issue I reported last time..."</span>
+              <span class="cn">用户："上次反馈的网络问题..."</span>
+            </div>
+            <div class="ai">
+              <span class="en">AI: Recalls ticket #2847, previous troubleshooting steps, and resolution status</span>
+              <span class="cn">AI：召回工单 #2847、之前的排查步骤和处理进度</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="use-case">
+          <span class="use-case-label personal">MCP</span>
+          <h3>
+            <span class="en">MCP-Powered Memory</span>
+            <span class="cn">MCP 驱动的记忆</span>
+          </h3>
+          <p>
+            <span class="en">Add persistent memory to Claude Desktop, Cursor, or any MCP client with zero code.</span>
+            <span class="cn">零代码为 Claude Desktop、Cursor 或任何 MCP 客户端添加持久记忆。</span>
+          </p>
+          <div class="use-case-dialogue">
+            <div class="hero-code-body" style="padding:0;font-size:12px;line-height:1.6">
+              {<br>
+              &nbsp;&nbsp;<span class="str">"mcpServers"</span>: {<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"inkess-memory"</span>: {<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"command"</span>: <span class="str">"npx"</span>,<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"args"</span>: [<span class="str">"@inkess/memory-mcp"</span>]<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+              &nbsp;&nbsp;}<br>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section section-alt" id="get-started">
+    <div class="container">
+      <h2>
+        <span class="en">Get Started in 30 Seconds</span>
+        <span class="cn">30 秒快速上手</span>
+      </h2>
+      <p>
+        <span class="en">Install the SDK and start building with persistent memory.</span>
+        <span class="cn">安装 SDK，开始构建拥有持久记忆的 AI 应用。</span>
+      </p>
+      <div class="cta-install">npm install @inkess/memory @inkess/plugin-extraction @inkess/plugin-retrieval</div>
+      <br><br>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-primary" href="#">
+          <span class="en">Read the Docs</span>
+          <span class="cn">阅读文档</span>
+        </a>
+        <a class="btn btn-outline" href="https://github.com/nicepkg/inkess-memory">
+          <span class="en">View on GitHub</span>
+          <span class="cn">在 GitHub 查看</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><span class="amber">Inkess</span> Memory</div>
+      <div class="footer-links">
+        <a href="#">
+          <span class="en">Documentation</span>
+          <span class="cn">文档</span>
+        </a>
+        <a href="https://github.com/nicepkg/inkess-memory">GitHub</a>
+        <a href="#">
+          <span class="en">Examples</span>
+          <span class="cn">示例</span>
+        </a>
+      </div>
+      <div class="footer-copy">&copy; 2026 Inkess. MIT License.</div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.dataset.theme === 'dark';
+      html.dataset.theme = isDark ? '' : 'dark';
+      document.getElementById('themeBtn').textContent = isDark ? 'Dark' : 'Light';
+    }
+
+    function toggleLang() {
+      const body = document.body;
+      const isEn = body.dataset.lang === 'en';
+      body.dataset.lang = isEn ? 'cn' : 'en';
+      document.getElementById('langBtn').textContent = isEn ? 'EN' : 'CN';
+    }
+
+    // Auto dark mode
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.dataset.theme = 'dark';
+      document.getElementById('themeBtn').textContent = 'Light';
+    }
+  </script>
+</body>
+</html>

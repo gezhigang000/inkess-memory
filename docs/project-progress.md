@@ -26,12 +26,12 @@
 - `docs/visual-prototype.html` — 视觉原型预览（墨色 + 琥珀金 + 宣纸白）
 
 ## Phase 4: 品牌定义
-**状态：** 待开始
+**状态：** 部分完成（ICON 待做）
 **目标：**
-- [ ] 产品名称确认：Inkess Memory
-- [ ] Slogan 确定
+- [x] 产品名称确认：Inkess Memory
+- [x] Slogan 确定："Memory that thinks like you do." / "像人一样思考的记忆系统。"
 - [ ] 应用 ICON 设计
-- [ ] Landing Page（`home/index.html`）
+- [x] Landing Page（`home/index.html`）— 中英文双语、暗色模式、响应式、墨韵设计语言
 
 ## Phase 5: MVP 开发 — SDK + Server + MCP
 **状态：** 基本完成（Cloudflare 部署待做）
