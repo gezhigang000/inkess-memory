@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generateMemoryId, generateSessionId } from './utils.js'
+import { generateMemoryId, generateSessionId, generateApiKey, nowISO } from './utils.js'
 
 describe('Utils', () => {
   describe('generateMemoryId', () => {
@@ -33,6 +33,35 @@ describe('Utils', () => {
       const id1 = generateSessionId()
       const id2 = generateSessionId()
       expect(id1).not.toBe(id2)
+    })
+  })
+
+  describe('generateApiKey', () => {
+    it('should generate key with imk_ prefix', () => {
+      const key = generateApiKey()
+      expect(key).toMatch(/^imk_[a-f0-9]{64}$/)
+    })
+
+    it('should generate unique keys', () => {
+      const key1 = generateApiKey()
+      const key2 = generateApiKey()
+      expect(key1).not.toBe(key2)
+    })
+  })
+
+  describe('nowISO', () => {
+    it('should return a valid ISO string', () => {
+      const iso = nowISO()
+      expect(new Date(iso).toISOString()).toBe(iso)
+    })
+
+    it('should return approximately the current time', () => {
+      const before = Date.now()
+      const iso = nowISO()
+      const after = Date.now()
+      const time = new Date(iso).getTime()
+      expect(time).toBeGreaterThanOrEqual(before)
+      expect(time).toBeLessThanOrEqual(after)
     })
   })
 })
